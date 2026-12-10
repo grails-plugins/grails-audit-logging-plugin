@@ -16,6 +16,7 @@ apply plugin: 'org.apache.grails.gradle.grails-gsp'
 compileJava.options.release = 21
 
 dependencies {
+    implementation 'org.apache.groovy:groovy-json'
     compileOnly "org.apache.grails:grails-dependencies-starter-web"
 
     // AuditLogEventController is compiled with the RestResponder trait, so an application

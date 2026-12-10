@@ -41,6 +41,7 @@ class AuditTrail implements Serializable {
     Long persistedObjectVersion = 0
 
     String eventName
+    String changesJson
     String propertyName
     String oldValue
     String newValue
@@ -52,6 +53,7 @@ class AuditTrail implements Serializable {
         persistedObjectId(nullable: true)
         persistedObjectVersion(nullable: true)
         eventName(nullable: true)
+        changesJson nullable: true
         propertyName(nullable: true)
 
         oldValue(nullable: true)
@@ -81,6 +83,7 @@ class AuditTrail implements Serializable {
         // Since 2.0.0, mapping is not done by config anymore. Configure your ID mapping here.
         id generator: "uuid2", type: 'string', length: 36
 
+        changesJson type: 'text'
         version false
     }
 

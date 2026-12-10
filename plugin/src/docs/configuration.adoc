@@ -25,6 +25,10 @@ If you use the old configuration key, the plugin will log a notice.
 |`true`
 |Column by column change logging in insert and delete events (enabled by default). You can disable it if you are not interested in value changes, or if you want to set verbosity based on event type (see verboseEvents setting below)
 
+|grails.plugin.auditLog.groupChanges
+|false
+|Store verbose property changes in one audit row per persistence event, in a `changesJson` field. Existing audit domains must add a nullable `String changesJson` mapped as `text`, and the database schema must include that column before enabling this option. The JSON maps property names to objects with `old` and `new` values, using the existing string conversion, masking, and truncation rules. Non-verbose events keep their existing summary rows.
+
 |grails.plugin.auditLog.verboseEvents
 |`[INSERT, UPDATE, DELETE]`
 |Set of `AuditEventType` enums or their names. Enables verbose logging on a per-event type basis. If `verbose = true` (default), all event types are logged verbosely, regardless of this setting.
