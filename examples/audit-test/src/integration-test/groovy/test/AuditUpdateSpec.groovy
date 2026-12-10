@@ -70,7 +70,7 @@ class AuditUpdateSpec extends Specification {
         }
 
         then:
-        def events = AuditTrail.findAllByClassName('test.Author')
+        def events = AuditTrail.withCriteria { eq('className', 'test.Author') }
         events*.eventName == ['UPDATE', 'UPDATE']
         events.every { it.propertyName == null }
         events.collect { new JsonSlurper().parseText(it.changesJson) }.toSet() == [
