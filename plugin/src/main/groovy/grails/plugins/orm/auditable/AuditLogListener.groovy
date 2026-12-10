@@ -19,6 +19,7 @@
 package grails.plugins.orm.auditable
 
 import grails.core.GrailsApplication
+import groovy.json.JsonOutput
 import groovy.transform.CompileStatic
 import groovy.util.logging.Slf4j
 import org.codehaus.groovy.runtime.InvokerHelper
@@ -194,6 +195,32 @@ class AuditLogListener extends AbstractPersistenceEventListener {
         // Use a single date for all audit_log entries in this transaction
         // Note, this will be ignored unless the audit_log domin has 'autoTimestamp false'
         Object timestamp = createDefaultTimestamp()
+
+        if (AuditLogContext.context.groupChanges && (newMap || oldMap)) {
+            Map<String, Map<String, String>> changes = [:]
+            Set<String> propertyNames = newMap.keySet() + oldMap.keySet()
+            for (String propertyName : propertyNames) {
+                Object oldValue = oldMap[propertyName]
+                Object newValue = newMap[propertyName]
+                if (eventType != AuditEventType.UPDATE || oldValue != newValue) {
+                    changes[propertyName] = [
+                        old: oldValue == null ? null : convertMaskAndTruncate(domain, propertyName, oldValue),
+                        new: newValue == null ? null : convertMaskAndTruncate(domain, propertyName, newValue)
+                    ]
+                }
+            }
+            if (!changes.isEmpty()) {
+                GormEntity audit = createAuditLogDomainInstance(
+                    actor: domain.logCurrentUserName, uri: domain.logURI, className: domain.logClassName, eventName: eventType.name(),
+                    persistedObjectId: domain.logEntityId, persistedObjectVersion: persistedObjectVersion,
+                    changesJson: JsonOutput.toJson(changes), dateCreated: timestamp, lastUpdated: timestamp
+                )
+                if (domain.beforeSaveLog(audit)) {
+                    AuditLogQueueManager.addToQueue(audit, event)
+                }
+            }
+            return
+        }
 
         // This handles insert, delete, and update with any property level logging enabled
         if (newMap || oldMap) {

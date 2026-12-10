@@ -19,6 +19,7 @@ defaultAuditLog {
 
     disabled = false
     verbose = true
+    groupChanges = false
     failOnError = false
     logIds = true
     logFullClassName = true

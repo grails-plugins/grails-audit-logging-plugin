@@ -20,6 +20,7 @@ package test
 
 import grails.plugins.orm.auditable.AuditLogContext
 import grails.testing.mixin.integration.Integration
+import groovy.json.JsonSlurper
 import groovy.util.logging.Slf4j
 import org.hibernate.Hibernate
 import org.hibernate.Session
@@ -54,6 +55,29 @@ class AuditUpdateSpec extends Specification {
             AuditTrail.where {}.deleteAll()
             assert AuditTrail.count() == 0
         }
+    }
+
+    void "grouped updates store two changed fields in one row and keep events separate"() {
+        when:
+        AuditLogContext.withConfig(groupChanges: true, failOnError: true) {
+            Author.withNewTransaction {
+                def author = Author.findByName('Aaron')
+                author.age = 40
+                author.famous = false
+                author.save(flush: true, failOnError: true)
+                author.age = 41
+                author.save(flush: true, failOnError: true)
+            }
+        }
+
+        then:
+        def events = AuditTrail.withCriteria { eq('className', 'test.Author') }
+        events*.eventName == ['UPDATE', 'UPDATE']
+        events.every { it.propertyName == null }
+        events.collect { new JsonSlurper().parseText(it.changesJson) }.toSet() == [
+            [age: [old: '37', new: '40'], famous: [old: 'true', new: 'false']],
+            [age: [old: '40', new: '41']]
+        ].toSet()
     }
 
     void "Test persistedObjectVersion in update logging"() {
