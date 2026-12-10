@@ -15,7 +15,8 @@ apply plugin: 'org.apache.grails.gradle.grails-gsp'
 compileJava.options.release = 17
 
 dependencies {
-    compileOnly platform("org.apache.grails:grails-bom:$grailsVersion")
+    implementation platform("org.apache.grails:grails-bom:$grailsVersion")
+    implementation 'org.apache.groovy:groovy-json'
     compileOnly "org.apache.grails:grails-dependencies-starter-web"
 
     // TODO: We need to make this configurable/pluggable
