@@ -31,6 +31,22 @@ class AuditInsertWithoutTransactionSpec extends Specification {
         } == TestUtils.getAuditableProperties(Author.gormPersistentEntity, defaultIgnoreList).size()
     }
 
+    void "grouped logging rejects an audit domain without changesJson"() {
+        when:
+        AuditLogContext.withConfig(groupChanges: true, failOnError: true) {
+            Author.withNewTransaction {
+                new Author(name: 'Missing grouped property', age: 37, famous: true).save(flush: true, failOnError: true)
+            }
+        }
+
+        then:
+        RuntimeException failure = thrown()
+        def cause = org.springframework.core.NestedExceptionUtils.getMostSpecificCause(failure)
+        cause instanceof IllegalStateException
+        cause.message.contains('changesJson')
+        cause.message.contains(AuditTrail.name)
+        AuditTrail.withNewSession { AuditTrail.count() } == 0
+    }
     def "test insert without transaction second datasource"() {
         AuditLogContext.withConfig(auditDomainClassName: AuditTrailSecondDatasource.canonicalName) {
             Author.withNewSession {

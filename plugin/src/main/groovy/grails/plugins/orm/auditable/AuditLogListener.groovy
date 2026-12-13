@@ -19,7 +19,7 @@
 package grails.plugins.orm.auditable
 
 import grails.core.GrailsApplication
-import groovy.json.JsonOutput
+import groovy.json.JsonGenerator
 import groovy.transform.CompileStatic
 import groovy.util.logging.Slf4j
 import org.codehaus.groovy.runtime.InvokerHelper
@@ -45,6 +45,7 @@ import static grails.plugins.orm.auditable.AuditLogListenerUtil.*
 @Slf4j
 @CompileStatic
 class AuditLogListener extends AbstractPersistenceEventListener {
+    private static final JsonGenerator CHANGES_JSON = new JsonGenerator.Options().disableUnicodeEscaping().build()
     private GrailsApplication grailsApplication
     private Integer truncateLength
     private TimestampProvider timestampProvider
@@ -210,10 +211,15 @@ class AuditLogListener extends AbstractPersistenceEventListener {
                 }
             }
             if (!changes.isEmpty()) {
+                Class<GormEntity> auditClass = getAuditDomainClass()
+                PersistentEntity entity = (PersistentEntity) InvokerHelper.invokeStaticMethod(auditClass, 'getGormPersistentEntity', null)
+                if (entity.getPropertyByName('changesJson') == null) {
+                    throw new IllegalStateException("Grouped auditing requires a persistent changesJson property on ${auditClass.name}.")
+                }
                 GormEntity audit = createAuditLogDomainInstance(
                     actor: domain.logCurrentUserName, uri: domain.logURI, className: domain.logClassName, eventName: eventType.name(),
                     persistedObjectId: domain.logEntityId, persistedObjectVersion: persistedObjectVersion,
-                    changesJson: JsonOutput.toJson(changes), dateCreated: timestamp, lastUpdated: timestamp
+                    changesJson: CHANGES_JSON.toJson(changes), dateCreated: timestamp, lastUpdated: timestamp
                 )
                 if (domain.beforeSaveLog(audit)) {
                     AuditLogQueueManager.addToQueue(audit, event)
