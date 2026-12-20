@@ -534,7 +534,7 @@ table.CodeRay td.code{padding:0 0 0 .75em}
 <div class="details">
 <span id="author" class="author">Robert Oschwald</span><br>
 <span id="revnumber">version 7.0.1-SNAPSHOT,</span>
-<span id="revdate">2026-11-19</span>
+<span id="revdate">2026-12-20</span>
 </div>
 <div id="toc" class="toc2">
 <div id="toctitle">Table of Contents</div>
@@ -1167,6 +1167,11 @@ If you use the old configuration key, the plugin will log a notice.</p>
 <td class="tableblock halign-left valign-top"><p class="tableblock">grails.plugin.auditLog.verbose</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>true</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Column by column change logging in insert and delete events (enabled by default). You can disable it if you are not interested in value changes, or if you want to set verbosity based on event type (see verboseEvents setting below)</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">grails.plugin.auditLog.groupChanges</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">false</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Store verbose property changes in one audit row per persistence event, in a <code>changesJson</code> field. Existing audit domains must add a nullable <code>String changesJson</code> mapped as <code>text</code>, and the database schema must include that column before enabling this option. The JSON maps property names to objects with <code>old</code> and <code>new</code> values, using the existing string conversion, masking, and truncation rules. A grouped event with changes fails if the audit domain has no persistent <code>changesJson</code> property. The listener logs the error or propagates it when <code>failOnError</code> is enabled. Non-verbose events keep their existing summary rows.</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">grails.plugin.auditLog.verboseEvents</p></td>
@@ -1912,6 +1917,16 @@ to the domain class.</p>
 <div class="ulist">
 <ul>
 <li>
+<p>Unreleased</p>
+<div class="ulist">
+<ul>
+<li>
+<p>Add opt-in grouped audit changes per persistence event. The audit domain must map a nullable <code>changesJson</code> property. Grouped JSON preserves Unicode characters.</p>
+</li>
+</ul>
+</div>
+</li>
+<li>
 <p>7.0.0-SNAPSHOT</p>
 <div class="ulist">
 <ul>
@@ -2505,7 +2520,7 @@ to the domain class.</p>
 <div id="footer">
 <div id="footer-text">
 Version 7.0.1-SNAPSHOT<br>
-Last updated 2026-11-19 18:57:07 UTC
+Last updated 2026-12-20 16:48:29 UTC
 </div>
 </div>
 </body>
