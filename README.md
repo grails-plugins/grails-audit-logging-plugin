@@ -99,6 +99,7 @@ If `audit-quickstart` is unavailable:
 
 | Grails Version | Audit Logging Plugin Line |
 | --- | --- |
+| Grails 8.0.x | [7.1.x branch](https://github.com/grails-plugins/grails-audit-logging-plugin/tree/7.1.x) |
 | Grails 8.0.x | [7.0.x branch](https://github.com/grails-plugins/grails-audit-logging-plugin/tree/7.0.x) |
 | Grails 7.0.x | [6.0.x branch](https://github.com/grails-plugins/grails-audit-logging-plugin/tree/6.0.x) |
 | Grails 4.0.x | [5.0.x branch](https://github.com/grails-plugins/grails-audit-logging-plugin/tree/5.0.x) (recommended); [4.x_maintenance](https://github.com/grails-plugins/grails-audit-logging-plugin/tree/4.x_maintenance) remains available through Grails 4.0.9 |
