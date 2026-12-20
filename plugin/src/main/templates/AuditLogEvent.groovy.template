@@ -33,6 +33,7 @@ class ${auditClassName} implements Serializable {
     Long persistedObjectVersion = 0
 
     String eventName
+    String changesJson
     String propertyName
     String oldValue
     String newValue
@@ -47,6 +48,7 @@ class ${auditClassName} implements Serializable {
         persistedObjectId(nullable: true)
         persistedObjectVersion(nullable: true)
         eventName(nullable: true)
+        changesJson(nullable: true)
         propertyName(nullable: true)
         oldValue(nullable: true)
         newValue(nullable: true)
@@ -69,6 +71,7 @@ class ${auditClassName} implements Serializable {
         // no HQL queries package name import (was default in 1.x version)
         // autoImport false
 
+        changesJson type: 'text'
         version false
         autoTimestamp false
 
@@ -104,6 +107,7 @@ class ${auditClassName} implements Serializable {
                 persistedObjectVersion: persistedObjectVersion,
 
                 eventName: eventName,
+                changesJson: changesJson,
                 propertyName: propertyName,
                 oldValue: oldValue,
                 newValue: newValue,

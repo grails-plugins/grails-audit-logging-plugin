@@ -1,4 +1,8 @@
 == Change Log
+
+* Unreleased
+** Add opt-in grouped audit changes per persistence event. The audit domain must map a nullable `changesJson` property. Grouped JSON preserves Unicode characters.
+
 * 6.0.0
 ** Updated for Grails 7
 
