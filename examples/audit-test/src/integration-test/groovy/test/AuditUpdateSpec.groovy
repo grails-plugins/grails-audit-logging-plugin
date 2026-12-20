@@ -20,6 +20,7 @@ package test
 
 import grails.plugins.orm.auditable.AuditLogContext
 import grails.testing.mixin.integration.Integration
+import groovy.json.JsonSlurper
 import groovy.util.logging.Slf4j
 import org.hibernate.Hibernate
 import org.hibernate.Session
@@ -56,6 +57,86 @@ class AuditUpdateSpec extends Specification {
         }
     }
 
+    void "grouped updates store two changed fields in one row and keep events separate"() {
+        when:
+        AuditLogContext.withConfig(groupChanges: true, failOnError: true) {
+            Author.withNewTransaction {
+                def author = Author.findByName('Aaron')
+                author.age = 40
+                author.famous = false
+                author.save(flush: true, failOnError: true)
+                author.age = 41
+                author.save(flush: true, failOnError: true)
+            }
+        }
+
+        then:
+        def events = AuditTrail.withCriteria { eq('className', 'test.Author') }
+        events*.eventName == ['UPDATE', 'UPDATE']
+        events.every { it.propertyName == null }
+        events.collect { new JsonSlurper().parseText(it.changesJson) }.toSet() == [
+            [age: [old: '37', new: '40'], famous: [old: 'true', new: 'false']],
+            [age: [old: '40', new: '41']]
+        ].toSet()
+    }
+
+    void "grouped insert and delete record the changed fields and preserve Unicode"() {
+        when:
+        AuditLogContext.withConfig(groupChanges: true, failOnError: true) {
+            Long id = Author.withNewTransaction {
+                new Author(name: 'Søren Ærø', age: 37, famous: true).save(flush: true, failOnError: true).id
+            }
+            Author.withNewTransaction {
+                Author.get(id).delete(flush: true)
+            }
+        }
+
+        then:
+        def events = AuditTrail.withCriteria { eq('className', 'test.Author') }
+        events.size() == 2
+        events*.eventName.toSet() == ['INSERT', 'DELETE'].toSet()
+        events.every { it.propertyName == null && it.changesJson.contains('Søren Ærø') }
+        def insert = new JsonSlurper().parseText(events.find { it.eventName == 'INSERT' }.changesJson)
+        def deletion = new JsonSlurper().parseText(events.find { it.eventName == 'DELETE' }.changesJson)
+        insert.name == [old: null, new: 'Søren Ærø']
+        insert.age == [old: null, new: '37']
+        deletion.name == [old: 'Søren Ærø', new: null]
+        deletion.age == [old: '37', new: null]
+    }
+
+    void "grouped updates mask sensitive properties"() {
+        when:
+        AuditLogContext.withConfig(groupChanges: true, failOnError: true) {
+            Author.withNewTransaction {
+                def author = Author.findByName('Aaron')
+                author.ssn = '987-654-3210'
+                author.save(flush: true, failOnError: true)
+            }
+        }
+
+        then:
+        def events = AuditTrail.withCriteria { eq('className', 'test.Author') }
+        events.size() == 1
+        new JsonSlurper().parseText(events.first().changesJson).ssn == [old: '**********', new: '**********']
+    }
+
+    void "grouping does not add change details to non-verbose events"() {
+        when:
+        AuditLogContext.withConfig(groupChanges: true, verbose: false, failOnError: true) {
+            Author.withNewTransaction {
+                def author = Author.findByName('Aaron')
+                author.age = 40
+                author.save(flush: true, failOnError: true)
+            }
+        }
+
+        then:
+        def events = AuditTrail.withCriteria { eq('className', 'test.Author') }
+        events.size() == 1
+        events.first().eventName == 'UPDATE'
+        events.first().propertyName == null
+        events.first().changesJson == null
+    }
     void "Test persistedObjectVersion in update logging"() {
         when:
         Author.withNewTransaction {
